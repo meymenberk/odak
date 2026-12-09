@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odak</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+<script defer src="sprites.js"></script>
+<script defer src="core.js"></script>
+<script defer src="widgets.js"></script>
+<script defer src="chat.js"></script>
+<script defer src="timers.js"></script>
+<script defer src="pack.js"></script>
+<script defer src="plan.js"></script>
+<script defer src="tasks.js"></script>
+<script defer src="music.js"></script>
+<script defer src="octoart.js"></script>
+<script defer src="octopus.js"></script>
+<script defer src="scenery.js"></script>
+<script defer src="layout.js"></script>
+<script defer src="claudeview.js"></script>
+</head>
+<body>
+<div id="bg"></div>
+
+<div id="strip-note" class="muted" role="status"></div>
+<div class="strip-btns">
+  <button id="fs-btn" class="stripbtn" type="button" aria-label="Full screen" data-i="fullscreen"></button>
+  <button id="edit-btn" class="stripbtn" type="button"><span data-i="pencil"></span>Edit</button>
+</div>
+<div id="toolbar" hidden>
+  <div class="tb-wrap">
+    <button id="tb-panels" class="pxbtn" type="button" aria-haspopup="true" aria-expanded="false">Panels ▾</button>
+    <div id="panel-menu" class="menu" hidden></div>
+  </div>
+  <button id="tb-reset" class="pxbtn ghost" type="button">Reset layout</button>
+  <button id="tb-save" class="pxbtn" type="button">Save</button>
+</div>
+
+<div id="gridwrap"><div id="grid" class="grid-stack"></div></div>
+
+<div id="setup" class="modal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="su-h">
+    <h2 id="su-h">NEW SESSION</h2>
+    <div class="srow"><label for="su-n">Number of sessions</label><span class="step"><button type="button" data-su="n" data-d="-1" aria-label="Fewer sessions">−</button><input id="su-n" type="number" min="1" max="12" inputmode="numeric"><button type="button" data-su="n" data-d="1" aria-label="More sessions">+</button></span></div>
+    <div class="srow"><label for="su-len">Session length (min)</label><span class="step"><button type="button" data-su="len" data-d="-5" aria-label="Shorter sessions">−</button><input id="su-len" type="number" min="1" max="180" inputmode="numeric"><button type="button" data-su="len" data-d="5" aria-label="Longer sessions">+</button></span></div>
+    <div class="srow"><label for="su-brk">Break length (min)</label><span class="step"><button type="button" data-su="brk" data-d="-1" aria-label="Shorter breaks">−</button><input id="su-brk" type="number" min="1" max="60" inputmode="numeric"><button type="button" data-su="brk" data-d="1" aria-label="Longer breaks">+</button></span></div>
+    <div class="mbtns"><button id="su-later" class="pxbtn ghost" type="button">Later</button><button id="su-go" class="pxbtn" type="button">Start</button></div>
+  </div>
+</div>
+
+<!-- cigarette pack: fixed sprite overlay, bottom-right, peeking above the window's bottom edge -->
+<div id="pack-dock" class="pack-dock">
+  <div id="pack-info" class="pack-info" hidden>
+    <span id="pack-count" class="pack-count">0 cigs</span>
+    <span id="pack-more" class="ptag" hidden></span>
+    <button id="pack-smoke" class="pxbtn sm" type="button" hidden>Smoked one</button>
+    <span id="pack-err" class="muted"></span>
+  </div>
+  <button id="pack-btn" class="pack-btn" type="button" aria-expanded="false" aria-label="Cigarette pack, 0 cigs">
+    <span id="pack-stage" class="pack-stage">
+      <img id="pack-img" class="pix" alt="">
+      <span id="pack-tips"></span>
+      <img id="pack-spr" class="pix cigspr" alt="" hidden>
+    </span>
+  </button>
+</div>
+
+<!-- panels live here while hidden (layout.js moves them into the grid) -->
+<div id="stash" hidden>
+
+<div class="grid-stack-item" gs-id="clock"><div class="grid-stack-item-content">
+<section class="card" id="card-clock" aria-label="Time and date">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="clock" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span class="hi" data-sprite="calendar" data-k="2" data-alt=""></span><span>TIME &amp; DATE</span></h2></header>
+  <div class="card-body clock-body">
+    <div class="inset"><div id="clock" class="seg" role="img" aria-label="Time"></div></div>
+    <div id="date" class="date"></div>
+    <div id="scene" class="scene" role="img" aria-label="Pixel mountain sunset"></div>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="pomodoro"><div class="grid-stack-item-content">
+<section class="card" id="card-pomodoro" aria-label="Pomodoro">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="pomodoro" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span class="hi" data-sprite="tomato" data-k="2" data-alt=""></span><span>POMODORO</span></h2><button id="p-new" class="hbtn right newbtn" type="button" aria-label="New session" title="New session"><span data-i="plus"></span><span class="t">New session</span></button></header>
+  <div class="card-body pomo-body" id="p-body">
+    <div id="p-main" class="stack">
+      <div class="planhead"><div id="p-plan" class="plan">No session</div><div id="p-phase" class="muted"></div></div>
+      <div id="cig" class="litcig" hidden role="img" aria-label="Lit cigarette"></div>
+      <div id="p-time" class="seg" role="img" aria-label="Time left"></div>
+      <div class="ctrls">
+        <button id="p-reset" class="ibtn" type="button" aria-label="Restart this session" data-i="reset"></button>
+        <button id="p-go" class="go" type="button" aria-label="Start"></button>
+        <button id="p-skip" class="ibtn" type="button" aria-label="Skip to next phase" data-i="next"></button>
+      </div>
+      <div id="p-dots" class="dots-row" role="img" aria-label="Sessions"></div>
+      <div class="sigrow">
+        <label class="sw" id="p-sig-l"><input id="p-sig" class="switch" type="checkbox" role="switch" aria-describedby="sig-hint"><span>Smoke mode</span></label>
+        <span id="sig-hint" class="vh"></span>
+        <button id="p-smoke" class="pxbtn sm" type="button" hidden>Smoked one</button>
+      </div>
+      <div id="p-err" class="muted"></div>
+    </div>
+    <div id="p-summary" class="stack" hidden>
+      <div class="plan">Session complete</div>
+      <div class="sumline"><span>Total focus</span><b id="s-focus">0 min</b></div>
+      <div class="sumline"><span>Completed</span><b id="s-done">0/0 sessions</b></div>
+      <div class="sumline"><span>Cigs earned</span><b id="s-cig">0</b></div>
+      <button id="s-new" class="pxbtn" type="button">New session</button>
+    </div>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="chat"><div class="grid-stack-item-content">
+<section class="card chat-card" id="card-chat" aria-label="AI chat">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="chat" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head">
+    <button id="sb-toggle" class="ibtn sm" type="button" aria-label="Toggle chat list" aria-expanded="true" data-i="sidebar"></button>
+    <h2><span class="hi" data-sprite="chip" data-k="2" data-alt=""></span><span>AI</span></h2>
+    <span class="sparks" aria-hidden="true"><span data-sprite="sparkle" data-k="2"></span><span data-sprite="sparkle" data-k="1"></span></span>
+    <span class="grow"></span>
+    <select id="model" aria-label="Model"><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select>
+    <button id="new" class="pxbtn ghost" type="button">New chat</button>
+    <button id="cl-btn" class="pxbtn ghost" type="button" hidden>Paste login link</button>
+    <span id="cl-form" class="clform" hidden><input id="cl-in" class="pxinput" placeholder="Paste the claude.ai login link" aria-label="Paste the claude.ai login link"><span id="cl-msg" class="muted" role="status"></span></span>
+    <span id="hshelf" class="hshelf" aria-hidden="true"></span>
+  </header>
+  <div class="card-body chat-body" id="chat-body">
+    <aside class="sidebar" aria-label="Chats"><ul id="chats"></ul><div id="cerr" class="muted"></div></aside>
+    <div class="chat-col">
+      <div id="list" aria-live="polite"></div>
+      <div id="claude-wrap" class="claude-wrap"><div id="claude-host" class="claude-host" data-msg="Loading claude.ai…"></div></div>
+      <div id="shelf" class="shelf" aria-hidden="true"><div id="shelf-items" class="shelf-items"></div><div class="plank"></div></div>
+      <div class="composer">
+        <div id="chips"></div>
+        <div class="box">
+          <textarea id="input" rows="1" placeholder="Type a message…" aria-label="Message"></textarea>
+          <button id="send" class="send" type="button" aria-label="Send"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="music"><div class="grid-stack-item-content">
+<section class="card" id="card-music" aria-label="Music">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="music" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span class="hi" data-sprite="note" data-k="2" data-alt=""></span><span>MUSIC</span></h2><button id="lists" class="hbtn right" type="button" aria-label="Playlists panel" data-i="list"></button></header>
+  <div class="card-body music-body">
+    <div class="artbox"><img id="art" class="art" alt="Album art" hidden><div id="art-fb" class="art-fb" role="img" aria-label="No album art"><span data-sprite="note" data-k="4"></span></div></div>
+    <div class="meta"><div id="track" class="trk">Spotify is closed</div><div id="artist" class="muted"></div></div>
+    <div class="pbar"><i id="prog"></i></div>
+    <div class="ctrls">
+      <button id="prev" class="ibtn" type="button" aria-label="Previous" data-i="prev"></button>
+      <button id="pp" class="go" type="button" aria-label="Play / pause"></button>
+      <button id="next" class="ibtn" type="button" aria-label="Next" data-i="next"></button>
+    </div>
+    <input id="vol" type="range" min="0" max="100" aria-label="Volume">
+    <div id="reason" class="reason"></div>
+    <div id="merr" class="muted"></div>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="tasks"><div class="grid-stack-item-content">
+<section class="card" id="card-tasks" aria-label="Tasks">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="tasks" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span class="hi" data-sprite="clipboard" data-k="2" data-alt=""></span><span>TASKS</span></h2></header>
+  <div class="card-body tasks-body">
+    <input id="t-in" class="pxinput" placeholder="New task…" aria-label="New task" maxlength="500">
+    <div id="terr" class="muted"></div>
+    <ul id="t-list"></ul>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="playlists"><div class="grid-stack-item-content">
+<section class="card" id="card-playlists" aria-label="Playlists">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="playlists" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span class="hi" data-sprite="note" data-k="2" data-alt=""></span><span>PLAYLISTS</span></h2></header>
+  <div class="card-body pl-body">
+    <form id="pl-add">
+      <input id="pl-name" class="pxinput" placeholder="Playlist name" maxlength="80" aria-label="Playlist name" required>
+      <input id="pl-link" class="pxinput" placeholder="Spotify playlist link or URI" aria-label="Spotify playlist link or URI" required>
+      <button class="pxbtn" type="submit">Add</button>
+    </form>
+    <ul id="pl-list"></ul>
+    <div id="sp-auth" class="sp-auth"></div>
+    <div class="pl-actions">
+      <label class="sw"><input type="checkbox" id="shuf" class="switch" role="switch"><span>Shuffle</span></label>
+      <button id="pl-rand" class="pxbtn ghost" type="button">Full random</button>
+      <button id="pl-pick" class="pxbtn" type="button">Claude's pick</button>
+    </div>
+    <div id="pl-err" class="muted"></div>
+  </div>
+</section>
+</div></div>
+
+<div class="grid-stack-item" gs-id="stopwatch"><div class="grid-stack-item-content">
+<section class="card" id="card-stopwatch" aria-label="Stopwatch">
+  <div class="chrome"><span class="gs-handle" data-i="grip" role="img" aria-label="Move"></span><button class="gs-x" type="button" data-hide="stopwatch" aria-label="Hide panel" data-i="x"></button></div>
+  <header class="card-head"><h2><span>STOPWATCH</span></h2></header>
+  <div class="card-body sw-body">
+    <div id="s-time" class="seg" role="img" aria-label="00:00"></div>
+    <div class="ctrls">
+      <button id="s-reset" class="ibtn" type="button" aria-label="Reset" data-i="reset"></button>
+      <button id="s-go" class="go" type="button" aria-label="Start"></button>
+    </div>
+  </div>
+</section>
+</div></div>
+
+</div>
+</body>
+</html>

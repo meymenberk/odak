@@ -1,0 +1,57 @@
+/*
+ * Odak: user stylesheet for the claude.ai view, applied with webContents.insertCSS (CSS only, no scripts).
+ * claude.ai (Tailwind) reads its palette from HSL-component custom properties such as --bg-000 or
+ * --text-100. We re-declare those with a warm brown palette. If claude.ai renames or drops these
+ * variables, this file silently does nothing and the site keeps its own colors; it never hides UI.
+ */
+:root,
+:root[data-theme],
+[data-mode="dark"],
+.dark {
+  --bg-000: 18 22% 20% !important;
+  --bg-100: 18 24% 15% !important;
+  --bg-200: 18 26% 12% !important;
+  --bg-300: 18 28% 10% !important;
+  --bg-400: 18 30% 8% !important;
+  --bg-500: 18 30% 6% !important;
+
+  --text-000: 32 60% 94% !important;
+  --text-100: 32 60% 90% !important;
+  --text-200: 30 45% 82% !important;
+  --text-300: 28 32% 74% !important;
+  --text-400: 26 24% 68% !important;
+  --text-500: 25 18% 62% !important;
+
+  --border-100: 20 20% 26% !important;
+  --border-200: 20 20% 28% !important;
+  --border-300: 20 20% 30% !important;
+  --border-400: 20 20% 34% !important;
+
+  --accent-brand: 26 85% 56% !important;
+  --accent-main-000: 26 85% 62% !important;
+  --accent-main-100: 26 85% 56% !important;
+  --accent-main-200: 26 80% 50% !important;
+  --accent-main-900: 24 55% 18% !important;
+  --accent-secondary-000: 24 70% 62% !important;
+  --accent-secondary-100: 24 65% 56% !important;
+  --accent-secondary-200: 24 60% 50% !important;
+  --accent-secondary-900: 24 50% 18% !important;
+  --accent-pro-000: 38 80% 62% !important;
+  --accent-pro-100: 38 75% 56% !important;
+  --accent-pro-200: 38 70% 50% !important;
+  --accent-pro-900: 38 55% 18% !important;
+}
+
+html,
+body {
+  background: #2a1d17 !important;
+}
+
+body {
+  animation: odak-fade 0.35s ease-out;
+}
+
+@keyframes odak-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

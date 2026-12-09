@@ -1,0 +1,9 @@
+backend/uploads/
+__pycache__/
+.DS_Store
+backend/data/
+desktop/node_modules/
+desktop/dist/
+
+.env
+*.log

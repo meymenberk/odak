@@ -1,0 +1,16 @@
+{
+  "name": "odak",
+  "productName": "Odak",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "bash build-mac.sh"
+  },
+  "devDependencies": {
+    "electron": "44.9.3",
+    "@fontsource/fredoka": "5.3.0",
+    "@fontsource/nunito": "5.3.0"
+  }
+}
